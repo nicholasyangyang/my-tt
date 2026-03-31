@@ -19,9 +19,10 @@
 */
 
 // ── Board selection ──────────────────────────────────────────────
-// Uncomment ONE of the following lines to match your Feather board:
-#define DRIVER_MCP2515   // Adafruit Feather RP2040 CAN (MCP2515 over SPI)
-//#define DRIVER_SAME51  // Adafruit Feather M4 CAN Express (native ATSAME51 CAN)
+// Uncomment ONE of the following lines to match your board:
+#define DRIVER_MCP2515      // Adafruit Feather RP2040 CAN (MCP2515 over SPI)
+//#define DRIVER_SAME51     // Adafruit Feather M4 CAN Express (native ATSAME51 CAN)
+//#define DRIVER_STM32_BXCAN // ODrive v3.x (STM32F405, native bxCAN on PB8/PB9)
 
 // ── Vehicle hardware selection ───────────────────────────────────
 // Uncomment ONE of the following lines to match your vehicle:
@@ -37,8 +38,10 @@
 #include "include/drivers/mcp2515_driver.h"
 #elif defined(DRIVER_SAME51)
 #include "include/drivers/same51_driver.h"
+#elif defined(DRIVER_STM32_BXCAN)
+#include "include/drivers/stm32_bxcan_driver.h"
 #else
-#error "Uncomment DRIVER_MCP2515 or DRIVER_SAME51 at the top of this file"
+#error "Uncomment DRIVER_MCP2515, DRIVER_SAME51, or DRIVER_STM32_BXCAN at the top of this file"
 #endif
 
 void setup() {
@@ -46,6 +49,9 @@ void setup() {
     appSetup(std::make_unique<MCP2515Driver>(PIN_CAN_CS), "MCP25625 ready @ 500k");
 #elif defined(DRIVER_SAME51)
     appSetup(std::make_unique<SAME51Driver>(), "SAME51 CAN ready @ 500k");
+#elif defined(DRIVER_STM32_BXCAN)
+    pinMode(PIN_LED, OUTPUT);
+    appSetup(std::make_unique<STM32BxCANDriver>(), "STM32 bxCAN ready @ 500k");
 #endif
 }
 
